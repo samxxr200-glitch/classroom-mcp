@@ -1,0 +1,43 @@
+[project]
+name = "classroom-mcp"
+version = "0.1.0"
+description = "MCP server that gives AI assistants read-only access to your Google Classroom: courses, deadlines, announcements and materials."
+readme = "README.md"
+license = "MIT"
+keywords = ["mcp", "google-classroom", "claude", "ai", "students", "education"]
+authors = [
+    { name = "Muhammad Sameer", email = "samxxr200@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "google-api-python-client>=2.204.1",
+    "google-auth-httplib2>=0.4.4",
+    "google-auth-oauthlib>=1.6.0",
+    "mcp>=2.3.0",
+]
+
+[project.scripts]
+classroom-mcp = "classroom_mcp.cli:main"
+
+[project.urls]
+Repository = "https://github.com/samxxr200-glitch/classroom-mcp"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
