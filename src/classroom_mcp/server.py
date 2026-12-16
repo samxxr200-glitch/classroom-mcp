@@ -14,6 +14,7 @@ from .formatting import (
     iso,
     materials_list,
     submission_label,
+    truncate,
 )
 
 mcp = MCPServer(
@@ -159,6 +160,34 @@ def get_assignment(course_id: str, assignment_id: str) -> dict:
         attachments = (sub.get("assignmentSubmission") or {}).get("attachments")
         details["my_attachments"] = materials_list(attachments)
     return details
+
+
+@mcp.tool()
+def recent_announcements(course_id: str | None = None, limit: int = 5) -> list[dict]:
+    """Latest teacher announcements, newest first.
+
+    Pass a course_id for one course, or leave it empty to get the latest `limit`
+    announcements from every active course (useful for a daily digest such as
+    "did any class get moved or cancelled?").
+    """
+    client = classroom()
+    courses = [client.course(course_id)] if course_id else client.courses()
+    results = []
+    for course in courses:
+        for post in client.announcements(course["id"], limit=limit):
+            results.append(
+                {
+                    "course": course.get("name"),
+                    "course_id": course["id"],
+                    "posted_utc": post.get("creationTime"),
+                    "updated_utc": post.get("updateTime"),
+                    "text": truncate(post.get("text"), 1500),
+                    "materials": materials_list(post.get("materials")),
+                    "link": post.get("alternateLink"),
+                }
+            )
+    results.sort(key=lambda a: a["updated_utc"] or "", reverse=True)
+    return results if course_id else results[: max(limit, 1) * 3]
 
 
 def run() -> None:
