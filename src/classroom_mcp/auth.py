@@ -15,6 +15,7 @@ from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
+from mcp.server.mcpserver.exceptions import ToolError
 
 # Read-only scopes only. This server never changes anything in Classroom.
 SCOPES = [
@@ -25,8 +26,12 @@ SCOPES = [
 ]
 
 
-class AuthError(RuntimeError):
-    """Raised when there is no usable Google login."""
+class AuthError(ToolError):
+    """Raised when there is no usable Google login.
+
+    Subclasses ToolError so MCP clients show the AI this message (with the fix),
+    instead of a generic "Error executing tool".
+    """
 
 
 def config_dir() -> Path:

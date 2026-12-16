@@ -7,13 +7,14 @@ from typing import Any
 
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
+from mcp.server.mcpserver.exceptions import ToolError
 
 from .auth import load_credentials
 
 PAGE_SIZE = 100
 
 
-class ClassroomError(RuntimeError):
+class ClassroomError(ToolError):
     """A Classroom API call failed; the message is safe to show the user."""
 
 
