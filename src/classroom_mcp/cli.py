@@ -20,9 +20,8 @@ def _auth() -> int:
 
 
 def _status() -> int:
-    print(
-        f"OAuth client file: {credentials_path()} ({'found' if credentials_path().exists() else 'missing'})"
-    )
+    found = "found" if credentials_path().exists() else "missing"
+    print(f"OAuth client file: {credentials_path()} ({found})")
     try:
         load_credentials()
     except AuthError as exc:
