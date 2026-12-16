@@ -190,5 +190,27 @@ def recent_announcements(course_id: str | None = None, limit: int = 5) -> list[d
     return results if course_id else results[: max(limit, 1) * 3]
 
 
+@mcp.tool()
+def list_materials(course_id: str, limit: int = 50) -> list[dict]:
+    """Class materials the teacher posted in one course (slides, notes, readings,
+    videos), newest first, with links to each attached file.
+
+    Use this for "where are the lecture 5 slides?" or "what did we cover this week?".
+    """
+    items = [
+        {
+            "material_id": m["id"],
+            "title": m.get("title"),
+            "description": truncate(m.get("description"), 500),
+            "topic_id": m.get("topicId"),
+            "posted_utc": m.get("creationTime"),
+            "files": materials_list(m.get("materials")),
+            "link": m.get("alternateLink"),
+        }
+        for m in classroom().materials(course_id, limit=limit)
+    ]
+    return sorted(items, key=lambda m: m["posted_utc"] or "", reverse=True)
+
+
 def run() -> None:
     mcp.run(transport="stdio")
