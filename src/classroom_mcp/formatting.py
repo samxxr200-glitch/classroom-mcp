@@ -68,3 +68,33 @@ def iso(dt: datetime | None) -> str | None:
 def truncate(text: str | None, limit: int = 600) -> str:
     text = (text or "").strip()
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def material_summary(material: dict) -> dict | None:
+    """Flatten one Classroom attachment (Drive file, link, YouTube video or form)."""
+    if "driveFile" in material:
+        f = material["driveFile"].get("driveFile", {})
+        return {
+            "kind": "drive_file",
+            "title": f.get("title"),
+            "link": f.get("alternateLink"),
+            "drive_file_id": f.get("id"),
+        }
+    if "link" in material:
+        link = material["link"]
+        return {
+            "kind": "link",
+            "title": link.get("title") or link.get("url"),
+            "link": link.get("url"),
+        }
+    if "youtubeVideo" in material:
+        v = material["youtubeVideo"]
+        return {"kind": "youtube", "title": v.get("title"), "link": v.get("alternateLink")}
+    if "form" in material:
+        form = material["form"]
+        return {"kind": "form", "title": form.get("title"), "link": form.get("formUrl")}
+    return None
+
+
+def materials_list(materials: list[dict] | None) -> list[dict]:
+    return [m for m in (material_summary(x) for x in materials or []) if m]

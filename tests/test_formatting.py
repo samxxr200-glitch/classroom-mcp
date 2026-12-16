@@ -47,3 +47,20 @@ def test_iso_and_truncate():
     assert iso(None) is None
     assert truncate("abc", 10) == "abc"
     assert truncate("x" * 20, 10) == "x" * 9 + "…"
+
+
+def test_materials_list_flattens_every_kind():
+    from classroom_mcp.formatting import materials_list
+
+    raw = [
+        {"driveFile": {"driveFile": {"id": "f1", "title": "Lab 3.pdf", "alternateLink": "d"}}},
+        {"link": {"url": "https://example.org"}},
+        {"youtubeVideo": {"title": "Lecture", "alternateLink": "y"}},
+        {"form": {"title": "Quiz", "formUrl": "f"}},
+        {"somethingNew": {}},
+    ]
+    out = materials_list(raw)
+    assert [m["kind"] for m in out] == ["drive_file", "link", "youtube", "form"]
+    assert out[0]["drive_file_id"] == "f1"
+    assert out[1]["title"] == "https://example.org"
+    assert materials_list(None) == []
