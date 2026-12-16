@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
+
 from mcp.server.mcpserver import MCPServer
 
 from .classroom import Classroom
@@ -88,6 +90,48 @@ def list_assignments(course_id: str, include_done: bool = True) -> list[dict]:
     if not include_done:
         items = [i for i in items if not i["done"]]
     return sorted(items, key=lambda i: (i["due_utc"] is None, i["due_utc"] or ""))
+
+
+@mcp.tool()
+def whats_due(days: int = 7, include_overdue: bool = True) -> dict:
+    """Everything the user still has to do, across ALL their courses, soonest first.
+
+    Use this for questions like "what's due this week?" or "what am I behind on?".
+    Returns unfinished work due within the next `days` days, plus (if include_overdue)
+    unfinished work whose due date has already passed. Work without a due date is
+    listed separately so nothing gets lost.
+    """
+    now = datetime.now(UTC)
+    horizon = now + timedelta(days=days)
+    client = classroom()
+
+    upcoming, overdue, undated = [], [], []
+    for course in client.courses():
+        submissions = client.my_submissions(course["id"])
+        for work in client.coursework(course["id"]):
+            sub = submissions.get(work["id"])
+            if is_done((sub or {}).get("state")):
+                continue
+            item = _assignment_summary(work, sub, course.get("name"))
+            due = due_datetime(work)
+            if due is None:
+                undated.append(item)
+            elif due < now:
+                if include_overdue:
+                    overdue.append(item)
+            elif due <= horizon:
+                upcoming.append(item)
+
+    def by_due(items: list[dict]) -> list[dict]:
+        return sorted(items, key=lambda i: i["due_utc"])
+
+    return {
+        "as_of_utc": iso(now),
+        "window_days": days,
+        "overdue": by_due(overdue),
+        "upcoming": by_due(upcoming),
+        "no_due_date": undated,
+    }
 
 
 def run() -> None:
