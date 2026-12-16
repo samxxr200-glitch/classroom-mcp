@@ -7,7 +7,14 @@ from datetime import UTC, datetime, timedelta
 from mcp.server.mcpserver import MCPServer
 
 from .classroom import Classroom
-from .formatting import due_datetime, humanize_delta, is_done, iso, submission_label
+from .formatting import (
+    due_datetime,
+    humanize_delta,
+    is_done,
+    iso,
+    materials_list,
+    submission_label,
+)
 
 mcp = MCPServer(
     name="classroom-mcp",
@@ -132,6 +139,26 @@ def whats_due(days: int = 7, include_overdue: bool = True) -> dict:
         "upcoming": by_due(upcoming),
         "no_due_date": undated,
     }
+
+
+@mcp.tool()
+def get_assignment(course_id: str, assignment_id: str) -> dict:
+    """Full details of one assignment: instructions, attached files/links, due date,
+    points, and the user's own submission status, grade and attached work.
+
+    Use list_assignments or whats_due first to find the ids.
+    """
+    client = classroom()
+    work = client.coursework_item(course_id, assignment_id)
+    sub = client.my_submissions(course_id).get(assignment_id)
+    details = _assignment_summary(work, sub)
+    details["instructions"] = work.get("description") or ""
+    details["materials"] = materials_list(work.get("materials"))
+    details["created_utc"] = work.get("creationTime")
+    if sub:
+        attachments = (sub.get("assignmentSubmission") or {}).get("attachments")
+        details["my_attachments"] = materials_list(attachments)
+    return details
 
 
 def run() -> None:
