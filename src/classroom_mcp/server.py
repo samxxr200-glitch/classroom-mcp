@@ -212,5 +212,47 @@ def list_materials(course_id: str, limit: int = 50) -> list[dict]:
     return sorted(items, key=lambda m: m["posted_utc"] or "", reverse=True)
 
 
+@mcp.tool()
+def my_grades(course_id: str | None = None) -> dict:
+    """Grades the teacher has returned, per course, with a points total.
+
+    Pass a course_id for one course or leave it empty for every active course.
+    Only returned work with a grade is counted; draft grades are not visible to students.
+    """
+    client = classroom()
+    courses = [client.course(course_id)] if course_id else client.courses()
+    report = []
+    for course in courses:
+        works = {w["id"]: w for w in client.coursework(course["id"])}
+        graded = []
+        for work_id, sub in client.my_submissions(course["id"]).items():
+            grade = sub.get("assignedGrade")
+            work = works.get(work_id)
+            if grade is None or work is None:
+                continue
+            graded.append(
+                {
+                    "title": work.get("title"),
+                    "grade": grade,
+                    "max_points": work.get("maxPoints"),
+                    "late": bool(sub.get("late")),
+                    "link": work.get("alternateLink"),
+                }
+            )
+        earned = sum(g["grade"] for g in graded if g["max_points"])
+        possible = sum(g["max_points"] for g in graded if g["max_points"])
+        report.append(
+            {
+                "course": course.get("name"),
+                "course_id": course["id"],
+                "graded": graded,
+                "points_earned": earned,
+                "points_possible": possible,
+                "percent": round(100 * earned / possible, 1) if possible else None,
+            }
+        )
+    return {"courses": report}
+
+
 def run() -> None:
     mcp.run(transport="stdio")
