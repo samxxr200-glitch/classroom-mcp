@@ -31,7 +31,9 @@ def _explain(exc: HttpError) -> str:
     return f"Classroom API error ({status}): {exc.reason if hasattr(exc, 'reason') else exc}"
 
 
-def paginate(request_fn: Callable[..., Any], key: str, limit: int | None = None, **kwargs) -> Iterator[dict]:
+def paginate(
+    request_fn: Callable[..., Any], key: str, limit: int | None = None, **kwargs
+) -> Iterator[dict]:
     """Yield items across pages from a list() call, stopping after `limit` items."""
     token = None
     count = 0
