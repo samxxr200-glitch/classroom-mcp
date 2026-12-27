@@ -3,6 +3,7 @@
 [![CI](https://github.com/samxxr200-glitch/classroom-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/samxxr200-glitch/classroom-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
+[![M8ven Score](https://m8ven.ai/badge/mcp/samxxr200-glitch-classroom-mcp-4qnq66?v=1f62ccda5cdc7c80e597aa1d39711a04)](https://m8ven.ai/mcp/samxxr200-glitch-classroom-mcp-4qnq66?s=readme)
 
 Ask your AI assistant about your Google Classroom.
 
